@@ -1,0 +1,8 @@
+# Cloudflare Pages headers
+# Menu data: always ask the server, so new prices show at once
+/data/*
+  Cache-Control: no-cache
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

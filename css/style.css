@@ -203,6 +203,7 @@ a {
 
 .hero-tagline {
   margin-top: 12px;
+  text-wrap: balance; /* even line lengths when the tagline wraps */
   font-size: 1rem;
   line-height: 1.5;
 }
@@ -259,6 +260,7 @@ a {
 
 .pay-hint {
   margin-top: 2px;
+  text-wrap: pretty; /* no single character left alone on the last line */
   font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--color-text-muted);
@@ -485,7 +487,8 @@ a {
 .panel-title {
   font-family: var(--font-heading);
   font-weight: var(--weight-heading);
-  font-size: clamp(2rem, 10vw, 2.6rem);
+  font-size: clamp(1.75rem, 8.5vw, 2.4rem);
+  text-wrap: balance;
   line-height: 1.15;
   text-align: center;
 }

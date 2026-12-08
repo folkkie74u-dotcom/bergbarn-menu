@@ -26,10 +26,16 @@ No ordering and no payment. Will be deployed to Cloudflare via GitHub.
 - On the zh page, sauce names stay in English with the Chinese description below
 
 ## Theme
-- Theme colors and fonts live only as CSS variables in `css/theme.css` (planned for Part 2)
+- Theme colors and fonts live only as CSS variables in `css/theme.css` 
 
 ## Checks
 - Run `node tools/check-menu.mjs` after editing data
+
+## Deploy
+- Hosted on Cloudflare Pages, connected to the GitHub repo (branch `main`, no build command, output = repo root)
+- Every push to `main` redeploys; the QR code points at the permanent URL and never changes
+- `update.cmd`: owner double-clicks it to check the menu, commit and push
+- `_headers`: Cloudflare cache/security headers (JSON is always revalidated)
 
 ## Communication
 - The owner reads explanations in Thai: reply summaries in Thai
