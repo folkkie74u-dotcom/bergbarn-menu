@@ -3,13 +3,27 @@
 // Messages are in Thai because the shop owner reads them.
 // Fields starting with "_" are notes for humans and are ignored.
 
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { extname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const LANGS = ['th', 'en', 'zh'];
 const ID_PATTERN = /^[a-z0-9-]+$/;
+const PROJECT_ROOT = fileURLToPath(new URL('..', import.meta.url));
+const IMAGE_TYPES = ['.jpg', '.jpeg', '.png', '.webp'];
+const IMAGE_WARN_KB = 300;
+
+// ui-text keys that js/app.js shows on the page.
+const REQUIRED_UI_TEXT = [
+  'pageTitle', 'payAtCounter', 'orderHint', 'servedWithRice', 'houseSignature', 'soldOut',
+  'language', 'currency', 'spice0', 'spice1', 'spice2', 'spice3',
+  'hours', 'map', 'phone', 'facebook', 'instagram', 'line',
+];
 
 const errors = [];
+const warnings = [];
 const fail = (where, message) => errors.push(`❌ ${where}: ${message}`);
+const warn = (where, message) => warnings.push(`⚠️  ${where}: ${message}`);
 
 const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 const isWholeNumber = (value) => Number.isInteger(value) && value >= 0;
@@ -170,6 +184,103 @@ function checkSpiceLevel(entry, where) {
   }
 }
 
+function checkSortOrder(entry, where) {
+  if (typeof entry.sortOrder !== 'number' || !Number.isFinite(entry.sortOrder)) {
+    fail(where, 'sortOrder (ลำดับการแสดง) ต้องเป็นตัวเลข เช่น 1, 2, 3 (ไม่ใส่เครื่องหมายคำพูด)');
+  }
+}
+
+// Equal sortOrder values are allowed: those entries keep their order in the file.
+function warnSameSortOrder(list, where, label) {
+  if (!Array.isArray(list)) return;
+  const byOrder = new Map();
+  for (const entry of list) {
+    if (!isObject(entry) || typeof entry.sortOrder !== 'number') continue;
+    const ids = byOrder.get(entry.sortOrder) ?? [];
+    ids.push(entry.id ?? '(ไม่มี id)');
+    byOrder.set(entry.sortOrder, ids);
+  }
+  for (const [order, ids] of byOrder) {
+    if (ids.length > 1) {
+      warn(where, `${label} ${ids.join(', ')} มี sortOrder เท่ากัน (${order}) จะเรียงตามลำดับที่เขียนในไฟล์`);
+    }
+  }
+}
+
+function checkSelectLimits(group, where) {
+  const { minSelect, maxSelect } = group;
+  const minOk = isWholeNumber(minSelect);
+  const maxOk = isWholeNumber(maxSelect);
+  if (!minOk) fail(where, 'minSelect (ต้องเลือกอย่างน้อยกี่อย่าง) ต้องเป็นจำนวนเต็ม 0 ขึ้นไป');
+  if (!maxOk) fail(where, 'maxSelect (เลือกได้มากสุดกี่อย่าง) ต้องเป็นจำนวนเต็ม 0 ขึ้นไป');
+  if (minOk && maxOk && minSelect > maxSelect) {
+    fail(where, `minSelect (${minSelect}) ต้องไม่มากกว่า maxSelect (${maxSelect})`);
+  }
+}
+
+// Finds a project file by its exact name. Windows ignores upper/lower case but the
+// live web server does not, so "Pork.webp" and "pork.webp" are different files there.
+function findProjectFile(relativePath) {
+  let current = PROJECT_ROOT;
+  for (const part of relativePath.split('/')) {
+    let names;
+    try {
+      names = readdirSync(current);
+    } catch {
+      return { missing: true };
+    }
+    if (!names.includes(part)) {
+      const sameIgnoringCase = names.find((name) => name.toLowerCase() === part.toLowerCase());
+      return sameIgnoringCase ? { wrongCase: sameIgnoringCase } : { missing: true };
+    }
+    current = join(current, part);
+  }
+  const info = statSync(current);
+  return info.isFile() ? { size: info.size } : { missing: true };
+}
+
+function checkImage(item, where) {
+  const { image } = item;
+  if (image === null) return;
+  const example = 'เช่น "images/hamberg-pork.webp" หรือ null ถ้ายังไม่มีรูป';
+  if (typeof image !== 'string' || image.trim() === '') {
+    fail(where, `image ต้องเป็นชื่อไฟล์รูปในเครื่องหมายคำพูด ${example}`);
+    return;
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(image) || image.startsWith('//')) {
+    fail(where, `image ต้องเป็นไฟล์ในโปรเจกต์ ไม่ใช่ลิงก์เว็บ ${example}`);
+    return;
+  }
+  if (image.includes('\\')) {
+    fail(where, `image ให้ใช้ / คั่นโฟลเดอร์ (ไม่ใช่ \\) ${example}`);
+    return;
+  }
+  const relativePath = image.replace(/^\.?\//, '');
+  if (relativePath.split('/').some((part) => part === '' || part === '.' || part === '..')) {
+    fail(where, `image "${image}" ชี้ออกนอกโปรเจกต์หรือมี / เกิน ${example}`);
+    return;
+  }
+
+  const found = findProjectFile(relativePath);
+  if (found.missing) {
+    fail(where, `ไม่พบไฟล์รูป "${image}" ในโปรเจกต์ ตรวจชื่อไฟล์และโฟลเดอร์ หรือใส่ null ถ้ายังไม่มีรูป`);
+    return;
+  }
+  if (found.wrongCase) {
+    fail(where, `ชื่อไฟล์รูป "${image}" ตัวพิมพ์เล็ก/ใหญ่ไม่ตรงกับไฟล์จริง (${found.wrongCase}) บนเว็บจริงต้องตรงกันทุกตัวอักษร`);
+    return;
+  }
+  const type = extname(relativePath).toLowerCase();
+  if (!IMAGE_TYPES.includes(type)) {
+    fail(where, `ไฟล์รูปชนิด ${type || '(ไม่มีนามสกุล)'} ใช้บนเว็บไม่ได้ ให้แปลงเป็น ${IMAGE_TYPES.join(' ')}`);
+    return;
+  }
+  const kb = Math.round(found.size / 1024);
+  if (kb > IMAGE_WARN_KB) {
+    warn(where, `รูป "${image}" ใหญ่ ${kb} KB โหลดช้าบนเน็ตมือถือ แนะนำย่อให้ไม่เกิน ${IMAGE_WARN_KB} KB (กว้างประมาณ 800px)`);
+  }
+}
+
 function checkPrice(entry, field, label, where) {
   if (!isWholeNumber(entry[field])) {
     fail(where, `${label}ต้องเป็นตัวเลขจำนวนเต็ม 0 ขึ้นไป (${field}) ไม่ใส่ ฿ ทศนิยม หรือเครื่องหมายคำพูด`);
@@ -178,23 +289,30 @@ function checkPrice(entry, field, label, where) {
 
 function checkMenu(menu) {
   const categoryIds = checkGroup(menu.categories, 'categories', 'หมวดหมู่', (category, where) => {
+    checkSortOrder(category, where);
     checkTranslations(where, 'name', category.name);
   });
+  warnSameSortOrder(menu.categories, 'categories', 'หมวดหมู่');
 
   const modifierGroupIds = checkGroup(menu.modifierGroups, 'modifierGroups', 'กลุ่มตัวเลือก', (group, where) => {
     checkTranslations(where, 'name', group.name);
+    checkSelectLimits(group, where);
     checkGroup(group.options, `${where}: options`, `ตัวเลือก (ในกลุ่ม ${group.id})`, (option, optionWhere) => {
+      checkSortOrder(option, optionWhere);
       checkPrice(option, 'priceDelta', 'ราคาบวกเพิ่ม', optionWhere);
       checkSpiceLevel(option, optionWhere);
       checkAvailable(option, optionWhere);
       checkTranslations(optionWhere, 'name', option.name);
       checkTranslations(optionWhere, 'description', option.description);
     });
+    warnSameSortOrder(group.options, where, 'ตัวเลือก');
   });
 
   checkGroup(menu.items, 'items', 'เมนู', (item, where) => {
+    checkSortOrder(item, where);
     checkPrice(item, 'price', 'ราคา', where);
     checkAvailable(item, where);
+    checkImage(item, where);
     if ('spiceLevel' in item) checkSpiceLevel(item, where);
     checkTranslations(where, 'name', item.name);
     checkTranslations(where, 'description', item.description);
@@ -212,6 +330,14 @@ function checkMenu(menu) {
       }
     }
   });
+
+  if (Array.isArray(menu.items) && Array.isArray(menu.categories)) {
+    for (const category of menu.categories) {
+      if (!isObject(category)) continue;
+      const inCategory = menu.items.filter((item) => isObject(item) && item.category === category.id);
+      warnSameSortOrder(inCategory, `หมวดหมู่ ${category.id}`, 'เมนู');
+    }
+  }
 }
 
 function checkUiText(ui) {
@@ -223,6 +349,9 @@ function checkUiText(ui) {
     if (key.startsWith('_')) continue;
     checkTranslations(`ข้อความหน้าเว็บ ${key}`, 'คำแปล', value);
   }
+  for (const key of REQUIRED_UI_TEXT) {
+    if (!(key in ui.text)) fail(`ข้อความหน้าเว็บ ${key}`, 'หายไป หน้าเว็บต้องใช้ข้อความนี้');
+  }
 }
 
 const menu = readJson('menu.json');
@@ -231,10 +360,14 @@ if (menu) checkMenu(menu);
 const ui = readJson('ui-text.json');
 if (ui) checkUiText(ui);
 
+if (errors.length > 0) console.log(errors.join('\n'));
+if (warnings.length > 0) console.log(warnings.join('\n'));
+if (errors.length + warnings.length > 0) console.log('');
+
 if (errors.length === 0) {
-  console.log('✅ เมนูถูกต้อง พร้อมอัปเดตเว็บ');
+  const note = warnings.length > 0 ? ` (มีคำเตือน ${warnings.length} จุด ไม่บังคับแก้)` : '';
+  console.log(`✅ เมนูถูกต้อง พร้อมอัปเดตเว็บ${note}`);
 } else {
-  console.log(errors.join('\n'));
-  console.log(`\nพบข้อผิดพลาด ${errors.length} จุด กรุณาแก้ก่อนอัปเดตเว็บ`);
+  console.log(`พบข้อผิดพลาด ${errors.length} จุด กรุณาแก้ก่อนอัปเดตเว็บ`);
   process.exitCode = 1;
 }
