@@ -1,0 +1,22 @@
+{
+  "languages": [
+    { "code": "th", "label": "ไทย" },
+    { "code": "en", "label": "English" },
+    { "code": "zh", "label": "中文" }
+  ],
+  "defaultLanguage": "auto",
+  "fallbackLanguage": "en",
+  "text": {
+    "payAtCounter": { "th": "ชำระเงินที่เคาน์เตอร์", "en": "Please pay at the counter", "zh": "请在柜台付款" },
+    "orderHint": { "th": "ดูเมนูแล้วสั่งกับพนักงานที่เคาน์เตอร์ได้เลย", "en": "Browse the menu, then order with our staff at the counter.", "zh": "看好菜单后，请到柜台向店员点餐。" },
+    "servedWithRice": { "th": "เสิร์ฟพร้อมข้าวญี่ปุ่น", "en": "Served with Japanese rice", "zh": "配日本米饭" },
+    "houseSignature": { "th": "สูตรของร้าน", "en": "House signature", "zh": "本店招牌" },
+    "soldOut": { "th": "หมดชั่วคราว", "en": "Sold out", "zh": "暂时售罄" },
+    "language": { "th": "ภาษา", "en": "Language", "zh": "语言" },
+    "currency": { "th": "บาท", "en": "THB", "zh": "泰铢" },
+    "spice0": { "th": "ไม่เผ็ด", "en": "Not spicy", "zh": "不辣" },
+    "spice1": { "th": "เผ็ดน้อย", "en": "Mild", "zh": "微辣" },
+    "spice2": { "th": "เผ็ดกลาง", "en": "Medium", "zh": "中辣" },
+    "spice3": { "th": "เผ็ดมาก", "en": "Hot", "zh": "特辣" }
+  }
+}
