@@ -312,6 +312,9 @@ function checkMenu(menu) {
     checkSortOrder(item, where);
     checkPrice(item, 'price', 'ราคา', where);
     checkAvailable(item, where);
+    if ('priceFrom' in item && typeof item.priceFrom !== 'boolean') {
+      fail(where, 'priceFrom ต้องเป็น true หรือ false (ไม่ใส่เครื่องหมายคำพูด)');
+    }
     checkImage(item, where);
     if ('spiceLevel' in item) checkSpiceLevel(item, where);
     checkTranslations(where, 'name', item.name);

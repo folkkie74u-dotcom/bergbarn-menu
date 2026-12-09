@@ -107,6 +107,16 @@
       "th": "LINE",
       "en": "LINE",
       "zh": "LINE"
+    },
+    "priceFrom": {
+      "th": "เริ่ม",
+      "en": "from",
+      "zh": "起价"
+    },
+    "soldOutToday": {
+      "th": "วันนี้หมดแล้ว",
+      "en": "Sold out today",
+      "zh": "今日已售罄"
     }
   }
 }

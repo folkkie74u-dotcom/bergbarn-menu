@@ -193,14 +193,20 @@ function updateLanguageBar() {
   }
 }
 
-function priceTag(amount, className, prefix = '') {
+function priceTag(amount, className, prefix = '', from = false) {
   const shown = `${prefix}${formatAmount(amount)}${CURRENCY_SIGN}`;
+  const label = from ? t('priceFrom') : '';
   return h(
     'span',
-    { class: className },
+    { class: label ? `${className} has-from` : className },
     icon('burst', 'burst'),
-    h('span', { class: 'sr-only' }, `${prefix}${formatAmount(amount)} ${t('currency')}`),
-    h('span', { class: 'price-text', 'aria-hidden': 'true', 'data-len': String(shown.length) }, shown),
+    h('span', { class: 'sr-only' }, `${label ? `${label} ` : ''}${prefix}${formatAmount(amount)} ${t('currency')}`),
+    h(
+      'span',
+      { class: 'price-text', 'aria-hidden': 'true', 'data-len': String(shown.length) },
+      label && h('span', { class: 'price-from' }, label),
+      shown,
+    ),
   );
 }
 
@@ -234,6 +240,23 @@ function renderPayNotice() {
   );
 }
 
+// Lists everything marked sold out, right under the pay notice, so customers
+// see it before they scroll. Hidden when nothing is sold out.
+function renderSoldOutNotice() {
+  const items = bySortOrder(state.menu.items).filter((item) => item.available === false);
+  const options = [...state.groups.values()].flatMap((group) =>
+    bySortOrder(group.options).filter((option) => option.available === false),
+  );
+  const names = [...items, ...options].map((entry) => tr(entry.name)).filter(Boolean);
+  if (names.length === 0) return null;
+  return h(
+    'div',
+    { class: 'soldout-notice', role: 'status', 'data-anchor': 'soldout' },
+    h('p', { class: 'soldout-title' }, t('soldOutToday')),
+    h('ul', { class: 'soldout-list' }, names.map((name) => h('li', null, name))),
+  );
+}
+
 function renderItem(item) {
   const name = tr(item.name);
   const subtitle = own(item.subtitle);
@@ -262,7 +285,7 @@ function renderItem(item) {
     { class: 'item-media' },
     h('div', { class: 'frame' }, picture),
     soldOut && h('span', { class: 'stamp', 'aria-hidden': 'true' }, t('soldOut')),
-    priceTag(item.price, 'price'),
+    priceTag(item.price, 'price', '', item.priceFrom === true),
   );
 
   return h(
@@ -420,7 +443,7 @@ function render() {
   document.documentElement.lang = HTML_LANG[state.lang] ?? state.lang;
   document.title = t('pageTitle').split('{shop}').join(shop.name) || shop.name;
   updateLanguageBar();
-  fill($('page'), renderHero(), renderPayNotice(), renderCategories(), renderModifierGroups());
+  fill($('page'), renderHero(), renderPayNotice(), renderSoldOutNotice(), renderCategories(), renderModifierGroups());
   fill($('footer'), renderFooter());
 }
 
