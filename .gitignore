@@ -5,3 +5,6 @@ Thumbs.db
 
 # Design drafts: not part of the website
 design/
+
+# Cloudflare wrangler temp files
+.wrangler/
