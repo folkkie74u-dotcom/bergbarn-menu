@@ -8,3 +8,6 @@ design/
 
 # Cloudflare wrangler temp files
 .wrangler/
+
+# Local secrets for wrangler dev (never commit)
+.dev.vars

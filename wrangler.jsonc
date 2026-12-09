@@ -1,12 +1,20 @@
-// Cloudflare Workers settings: serve this folder as a static website.
+// Cloudflare Workers settings.
+// - Static files in this folder are the website (see .assetsignore for what is left out).
+// - worker/index.js answers /api/* (the "sold out today" switches used by /admin).
 // "name" must match the project name in the Cloudflare dashboard.
-// Site URL: https://bergbarn-menu.jpstudio.workers.dev (the QR code points here; do not rename)
+// Site URL: https://bergbarn-menu.jpstudio.workers.dev (the QR code points here)
 {
   "name": "bergbarn-menu",
+  "main": "worker/index.js",
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
   "preview_urls": false,
   "assets": {
-    "directory": "."
-  }
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "STATUS", "class_name": "MenuStatus" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["MenuStatus"] }]
 }

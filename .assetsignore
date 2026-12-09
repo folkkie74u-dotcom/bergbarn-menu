@@ -11,3 +11,5 @@ CLAUDE.md
 update.cmd
 .wrangler
 qr
+worker
+.dev.vars

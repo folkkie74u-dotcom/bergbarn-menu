@@ -11,9 +11,14 @@ const SHOP_FIELDS = ['hours', 'mapUrl', 'facebook', 'instagram', 'line', 'phone'
 const CURRENCY_SIGN = '฿';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-const state = { menu: null, ui: null, lang: null, groups: new Map() };
+const state = { menu: null, ui: null, lang: null, groups: new Map(), liveSoldOut: new Set() };
+const STATUS_URL = '/api/status'; // "sold out today" switches set on /admin
+const STATUS_REFRESH_MS = 30000;
 
 const $ = (id) => document.getElementById(id);
+
+// Sold out = switched off for good in menu.json, or marked sold out today on /admin.
+const isOut = (entry) => entry.available === false || state.liveSoldOut.has(entry.id);
 
 // ---------- Small DOM helpers (text is always set as text, never parsed as HTML) ----------
 
@@ -243,9 +248,9 @@ function renderPayNotice() {
 // Lists everything marked sold out, right under the pay notice, so customers
 // see it before they scroll. Hidden when nothing is sold out.
 function renderSoldOutNotice() {
-  const items = bySortOrder(state.menu.items).filter((item) => item.available === false);
+  const items = bySortOrder(state.menu.items).filter(isOut);
   const options = [...state.groups.values()].flatMap((group) =>
-    bySortOrder(group.options).filter((option) => option.available === false),
+    bySortOrder(group.options).filter(isOut),
   );
   const names = [...items, ...options].map((entry) => tr(entry.name)).filter(Boolean);
   if (names.length === 0) return null;
@@ -261,7 +266,7 @@ function renderItem(item) {
   const name = tr(item.name);
   const subtitle = own(item.subtitle);
   const description = tr(item.description);
-  const soldOut = item.available === false;
+  const soldOut = isOut(item);
   const groupIds = (item.modifierGroups ?? []).filter((id) => state.groups.has(id));
 
   const body = h(
@@ -312,7 +317,7 @@ function renderCategories() {
 }
 
 function renderOption(option) {
-  const soldOut = option.available === false;
+  const soldOut = isOut(option);
   const level = Math.min(3, Math.max(0, Math.trunc(Number(option.spiceLevel)) || 0));
   const hasSpice = typeof option.spiceLevel === 'number';
 
@@ -461,6 +466,37 @@ function applyTheme() {
   if (barColor) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barColor);
 }
 
+// ---------- Live "sold out today" status ----------
+
+// Optional: if the status cannot be read (offline, local preview), the menu still works.
+async function loadStatus() {
+  try {
+    const response = await fetch(STATUS_URL, { cache: 'no-store' });
+    if (!response.ok) return null;
+    const data = await response.json();
+    return Array.isArray(data?.soldOut) ? data.soldOut.filter((id) => typeof id === 'string') : null;
+  } catch {
+    return null;
+  }
+}
+
+function sameSet(a, b) {
+  return a.size === b.size && [...a].every((x) => b.has(x));
+}
+
+// Customers who keep the menu open see changes without reloading.
+async function refreshStatus() {
+  if (!state.menu || document.hidden) return;
+  const list = await loadStatus();
+  if (!list) return;
+  const next = new Set(list);
+  if (sameSet(next, state.liveSoldOut)) return;
+  const anchor = captureScrollAnchor();
+  state.liveSoldOut = next;
+  render();
+  restoreScrollAnchor(anchor);
+}
+
 // ---------- Start ----------
 
 async function loadJson(path) {
@@ -474,7 +510,9 @@ async function start() {
   $('load-error').hidden = true;
   $('loading').hidden = false;
   try {
+    const statusPromise = loadStatus();
     const [menu, ui] = await Promise.all(DATA_FILES.map(loadJson));
+    state.liveSoldOut = new Set((await statusPromise) ?? []);
     if (!menu?.shop || !Array.isArray(menu.items) || !ui?.text) throw new Error('Unexpected data format');
     state.menu = menu;
     state.ui = ui;
@@ -494,5 +532,7 @@ async function start() {
 }
 
 $('retry').addEventListener('click', start);
+document.addEventListener('visibilitychange', refreshStatus);
+setInterval(refreshStatus, STATUS_REFRESH_MS);
 applyTheme();
 start();
