@@ -1,8 +1,11 @@
 // Cloudflare Workers settings: serve this folder as a static website.
 // "name" must match the project name in the Cloudflare dashboard.
+// Site URL: https://bergbarn-menu.jpstudio.workers.dev (the QR code points here; do not rename)
 {
   "name": "bergbarn-menu",
   "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "."
   }

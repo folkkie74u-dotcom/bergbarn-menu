@@ -32,6 +32,7 @@ No ordering and no payment. Will be deployed to Cloudflare via GitHub.
 - Run `node tools/check-menu.mjs` after editing data
 
 ## Deploy
+- Live URL: https://bergbarn-menu.jpstudio.workers.dev (printed QR codes in `qr/` point here: never change the worker name)
 - Hosted on Cloudflare Workers static assets (`wrangler.jsonc`), connected to the GitHub repo via Workers Builds (branch `main`, deploy command `npx wrangler deploy`)
 - `.assetsignore` lists files that are not published (tools, CLAUDE.md, update.cmd...)
 - Every push to `main` redeploys; the QR code points at the permanent URL and never changes
