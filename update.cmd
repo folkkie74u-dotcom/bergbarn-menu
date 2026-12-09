@@ -12,14 +12,10 @@ if errorlevel 1 (
 )
 git add -A
 git diff --cached --quiet
-if not errorlevel 1 (
-  echo.
-  echo Nothing changed. The website is already up to date.
-  pause
-  exit /b 0
+if errorlevel 1 (
+  git commit -q -m "Update menu"
+  if errorlevel 1 goto fail
 )
-git commit -q -m "Update menu"
-if errorlevel 1 goto fail
 echo === Uploading ===
 git push -q
 if errorlevel 1 goto fail
