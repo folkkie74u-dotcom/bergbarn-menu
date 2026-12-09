@@ -1,31 +1,112 @@
 {
   "languages": [
-    { "code": "th", "label": "ไทย" },
-    { "code": "en", "label": "English" },
-    { "code": "zh", "label": "中文" }
+    {
+      "code": "th",
+      "label": "ไทย"
+    },
+    {
+      "code": "en",
+      "label": "English"
+    },
+    {
+      "code": "zh",
+      "label": "中文"
+    }
   ],
   "defaultLanguage": "auto",
   "fallbackLanguage": "en",
   "text": {
     "_pageTitle": "ชื่อบนแท็บเบราว์เซอร์ {shop} จะถูกแทนด้วยชื่อร้านจาก menu.json",
-    "pageTitle": { "th": "เมนู {shop}", "en": "{shop} Menu", "zh": "{shop} 菜单" },
-    "payAtCounter": { "th": "ชำระเงินที่เคาน์เตอร์", "en": "Please pay at the counter", "zh": "请在柜台付款" },
-    "orderHint": { "th": "ดูเมนูแล้วสั่งกับพนักงานที่เคาน์เตอร์ได้เลย", "en": "Browse the menu, then order with our staff at the counter.", "zh": "看好菜单后，请到柜台向店员点餐。" },
-    "servedWithRice": { "th": "เสิร์ฟพร้อมข้าวญี่ปุ่น", "en": "Served with Japanese rice", "zh": "配日本米饭" },
-    "houseSignature": { "th": "สูตรของร้าน", "en": "House signature", "zh": "本店招牌" },
-    "soldOut": { "th": "หมดชั่วคราว", "en": "Sold out", "zh": "暂时售罄" },
-    "language": { "th": "ภาษา", "en": "Language", "zh": "语言" },
-    "currency": { "th": "บาท", "en": "THB", "zh": "泰铢" },
-    "spice0": { "th": "ไม่เผ็ด", "en": "Not spicy", "zh": "不辣" },
-    "spice1": { "th": "เผ็ดน้อย", "en": "Mild", "zh": "微辣" },
-    "spice2": { "th": "เผ็ดกลาง", "en": "Medium", "zh": "中辣" },
-    "spice3": { "th": "เผ็ดมาก", "en": "Hot", "zh": "特辣" },
+    "pageTitle": {
+      "th": "เมนู {shop}",
+      "en": "{shop} Menu",
+      "zh": "{shop} 菜单"
+    },
+    "payAtCounter": {
+      "th": "ชำระเงินที่เคาน์เตอร์",
+      "en": "Please pay at the counter",
+      "zh": "请在柜台付款"
+    },
+    "orderHint": {
+      "th": "ดูเมนูแล้ว สั่งกับพนักงานที่เคาน์เตอร์ได้เลย",
+      "en": "Browse the menu, then order with our staff at the counter.",
+      "zh": "看好菜单后，请到柜台向店员点餐。"
+    },
+    "servedWithRice": {
+      "th": "เสิร์ฟพร้อมข้าวญี่ปุ่น",
+      "en": "Served with Japanese rice",
+      "zh": "配日本米饭"
+    },
+    "houseSignature": {
+      "th": "สูตรของร้าน",
+      "en": "House signature",
+      "zh": "本店招牌"
+    },
+    "soldOut": {
+      "th": "หมดชั่วคราว",
+      "en": "Sold out",
+      "zh": "暂时售罄"
+    },
+    "language": {
+      "th": "ภาษา",
+      "en": "Language",
+      "zh": "语言"
+    },
+    "currency": {
+      "th": "บาท",
+      "en": "THB",
+      "zh": "泰铢"
+    },
+    "spice0": {
+      "th": "ไม่เผ็ด",
+      "en": "Not spicy",
+      "zh": "不辣"
+    },
+    "spice1": {
+      "th": "เผ็ดน้อย",
+      "en": "Mild",
+      "zh": "微辣"
+    },
+    "spice2": {
+      "th": "เผ็ดกลาง",
+      "en": "Medium",
+      "zh": "中辣"
+    },
+    "spice3": {
+      "th": "เผ็ดมาก",
+      "en": "Hot",
+      "zh": "特辣"
+    },
     "_footer": "ป้ายข้อมูลร้านท้ายหน้า แสดงเฉพาะช่องที่ใส่ข้อมูลไว้ใน shop ของ menu.json",
-    "hours": { "th": "เวลาเปิด", "en": "Opening hours", "zh": "营业时间" },
-    "map": { "th": "แผนที่ร้าน", "en": "Map", "zh": "地图" },
-    "phone": { "th": "โทร", "en": "Call", "zh": "电话" },
-    "facebook": { "th": "Facebook", "en": "Facebook", "zh": "Facebook" },
-    "instagram": { "th": "Instagram", "en": "Instagram", "zh": "Instagram" },
-    "line": { "th": "LINE", "en": "LINE", "zh": "LINE" }
+    "hours": {
+      "th": "เวลาเปิด",
+      "en": "Opening hours",
+      "zh": "营业时间"
+    },
+    "map": {
+      "th": "แผนที่ร้าน",
+      "en": "Map",
+      "zh": "地图"
+    },
+    "phone": {
+      "th": "โทร",
+      "en": "Call",
+      "zh": "电话"
+    },
+    "facebook": {
+      "th": "Facebook",
+      "en": "Facebook",
+      "zh": "Facebook"
+    },
+    "instagram": {
+      "th": "Instagram",
+      "en": "Instagram",
+      "zh": "Instagram"
+    },
+    "line": {
+      "th": "LINE",
+      "en": "LINE",
+      "zh": "LINE"
+    }
   }
 }

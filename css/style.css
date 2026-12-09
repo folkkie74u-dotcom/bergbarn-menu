@@ -101,6 +101,13 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* A Thai phrase stays on one line; lines break only at spaces (see phrases() in app.js).
+   max-width lets a phrase longer than the line still wrap inside itself. */
+.phrase {
+  display: inline-block;
+  max-width: 100%;
+}
+
 /* ---------- Language bar ---------- */
 .lang-bar {
   position: sticky;
@@ -261,7 +268,7 @@ a {
 
 .pay-hint {
   margin-top: 2px;
-  text-wrap: pretty; /* no single character left alone on the last line */
+  text-wrap: balance; /* no single character left alone on the last line */
   font-size: 0.9375rem;
   line-height: 1.5;
   color: var(--color-text-muted);
@@ -358,7 +365,7 @@ a {
 .item-desc {
   margin-top: 6px;
   color: var(--color-text-muted);
-  text-wrap: pretty; /* avoids a single short word alone on the last line */
+  text-wrap: balance; /* wrapped lines get even lengths: no lone word on the last line */
 }
 
 .item-rice {
@@ -565,7 +572,7 @@ a {
 
 .option-desc {
   margin-top: 4px;
-  text-wrap: pretty;
+  text-wrap: balance; /* no lone word on the last line */
 }
 
 .spice {

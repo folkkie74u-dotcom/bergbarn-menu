@@ -62,6 +62,17 @@ function own(value) {
 
 const t = (key) => tr(state.ui.text?.[key]);
 
+// Thai has no spaces between words, so browsers may break a line in the middle
+// of a phrase (e.g. "ข้าว|ซอย"). In Thai, a space marks a phrase break: keep each
+// phrase together and wrap only at spaces. Other languages wrap normally.
+function phrases(text) {
+  if (state.lang !== 'th' || !/\s/.test(text.trim())) return text;
+  return text
+    .trim()
+    .split(/\s+/)
+    .flatMap((part, index) => [index > 0 && ' ', h('span', { class: 'phrase' }, part)]);
+}
+
 const formatAmount = (amount) => Number(amount).toLocaleString('en-US');
 
 const bySortOrder = (list) =>
@@ -218,7 +229,7 @@ function renderPayNotice() {
       'div',
       { class: 'pay-text' },
       h('p', { class: 'pay-title' }, t('payAtCounter')),
-      h('p', { class: 'pay-hint' }, t('orderHint')),
+      h('p', { class: 'pay-hint' }, phrases(t('orderHint'))),
     ),
   );
 }
@@ -235,7 +246,7 @@ function renderItem(item) {
     { class: 'item-body' },
     h('h3', { class: 'item-name' }, name, soldOut && h('span', { class: 'sr-only' }, ` (${t('soldOut')})`)),
     subtitle && h('p', { class: 'item-subtitle' }, subtitle),
-    description && h('p', { class: 'item-desc' }, description),
+    description && h('p', { class: 'item-desc' }, phrases(description)),
     groupIds.includes(SAUCE_GROUP) && h('p', { class: 'item-rice' }, icon('bowl'), t('servedWithRice')),
     groupIds.map((id) =>
       h('a', { class: 'item-link', href: `#group-${id}` }, icon('down'), tr(state.groups.get(id).name)),
@@ -293,7 +304,7 @@ function renderOption(option) {
         h('span', { class: 'badge badge-signature' }, icon('star'), t('houseSignature')),
       soldOut && h('span', { class: 'badge badge-soldout' }, t('soldOut')),
     ),
-    h('p', { class: 'option-desc' }, tr(option.description)),
+    h('p', { class: 'option-desc' }, phrases(tr(option.description))),
     hasSpice &&
       h(
         'p',
