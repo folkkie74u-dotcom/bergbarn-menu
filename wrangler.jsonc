@@ -1,0 +1,9 @@
+// Cloudflare Workers settings: serve this folder as a static website.
+// "name" must match the project name in the Cloudflare dashboard.
+{
+  "name": "bergbarn-menu",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "."
+  }
+}

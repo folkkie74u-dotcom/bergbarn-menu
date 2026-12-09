@@ -1,0 +1,11 @@
+# Files that are NOT published on the website
+.git
+.gitignore
+.gitattributes
+.assetsignore
+wrangler.jsonc
+node_modules
+tools
+design
+CLAUDE.md
+update.cmd
