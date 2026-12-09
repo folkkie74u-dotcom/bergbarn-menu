@@ -202,19 +202,20 @@ a {
 }
 
 .hero-tagline {
-  margin-top: 12px;
-  text-wrap: balance; /* even line lengths when the tagline wraps */
-  font-size: 1rem;
-  line-height: 1.5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
 }
 
 .tagline-part {
-  display: inline-block;
-}
-
-.tagline-sep {
-  margin-left: 0.5em;
-  opacity: 0.8;
+  padding: 3px 12px;
+  border: 1.5px solid var(--color-on-primary);
+  border-radius: var(--radius-pill);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 /* ---------- Pay at the counter ---------- */

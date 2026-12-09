@@ -300,7 +300,7 @@ function checkMenu(menu) {
     checkGroup(group.options, `${where}: options`, `ตัวเลือก (ในกลุ่ม ${group.id})`, (option, optionWhere) => {
       checkSortOrder(option, optionWhere);
       checkPrice(option, 'priceDelta', 'ราคาบวกเพิ่ม', optionWhere);
-      checkSpiceLevel(option, optionWhere);
+      if ('spiceLevel' in option) checkSpiceLevel(option, optionWhere);
       checkAvailable(option, optionWhere);
       checkTranslations(optionWhere, 'name', option.name);
       checkTranslations(optionWhere, 'description', option.description);

@@ -199,21 +199,13 @@ function renderHero() {
     .split('·')
     .map((part) => part.trim())
     .filter(Boolean);
-  // Each part stays on one line where it fits; a separator ends its line, never starts one.
-  const tagline = parts.flatMap((part, index) => [
-    index > 0 && ' ',
-    h(
-      'span',
-      { class: 'tagline-part' },
-      part,
-      index < parts.length - 1 && h('span', { class: 'tagline-sep', 'aria-hidden': 'true' }, '·'),
-    ),
-  ]);
+  // Each part is a small pill: wraps neatly on narrow phones, no dangling separators.
+  const tagline = parts.map((part) => h('li', { class: 'tagline-part' }, part));
   return h(
     'header',
     { class: 'hero', 'data-anchor': 'hero' },
     h('h1', { class: 'hero-name' }, shop.name),
-    tagline.length > 0 && h('p', { class: 'hero-tagline' }, tagline),
+    tagline.length > 0 && h('ul', { class: 'hero-tagline' }, tagline),
   );
 }
 

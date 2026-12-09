@@ -1,14 +1,15 @@
 {
   "_วิธีแก้": [
     "แก้ราคา: เปลี่ยนตัวเลขใน price หรือ priceDelta (ไม่ต้องใส่ ฿ ไม่ต้องมีทศนิยม)",
-    "ของหมดชั่วคราว: เปลี่ยน available เป็น false (เมนูจะแสดงจางพร้อมป้ายหมดชั่วคราว)",
+    "ของหมดชั่วคราว: หาเมนูหรือซอสนั้น แล้วเปลี่ยน \"available\": true เป็น \"available\": false (ของกลับมาแล้วเปลี่ยนกลับเป็น true) เว็บจะแสดงจางพร้อมป้าย \"หมดชั่วคราว\"",
     "ลบเมนูถาวร: ลบทั้งบล็อก { ... } ของเมนูนั้น ระวังเครื่องหมายจุลภาค",
     "เพิ่มเมนูหรือซอส: คัดลอกบล็อกของตัวที่คล้ายกัน แล้วตั้ง id ใหม่ไม่ให้ซ้ำ (อังกฤษตัวเล็ก คั่นด้วย -)",
     "ห้ามเปลี่ยน id ของเมนูที่มีอยู่แล้ว",
     "spiceLevel: 0 ไม่เผ็ด, 1 เผ็ดน้อย, 2 กลาง, 3 เผ็ดมาก",
     "รูปเมนู: วางไฟล์ .jpg .png หรือ .webp ในโฟลเดอร์ images แล้วใส่ image เป็น \"images/ชื่อไฟล์.webp\" (ตัวพิมพ์เล็กใหญ่ต้องตรงกับชื่อไฟล์) ถ้ายังไม่มีรูปใส่ null",
     "ข้อมูลร้าน (shop): ช่องไหนไม่มีให้ใส่ null | mapUrl ใส่ลิงก์ Google Maps เต็ม | facebook, instagram ใส่ลิงก์เต็มหรือชื่อบัญชี | line ใส่ลิงก์หรือ LINE ID เช่น \"@bergbarn\" | phone เช่น \"081-234-5678\" | hours เช่น \"10:00-20:00 ปิดวันจันทร์\" หรือแยกภาษา { \"th\": \"...\", \"en\": \"...\", \"zh\": \"...\" }",
-    "แก้เสร็จให้รัน node tools/check-menu.mjs เพื่อตรวจก่อนอัปเดตเว็บ"
+    "แก้เสร็จให้รัน node tools/check-menu.mjs เพื่อตรวจก่อนอัปเดตเว็บ",
+    "ตัวเลือกที่ไม่มี spiceLevel (เช่น ไม่ใส่ซอส) จะไม่แสดงระดับความเผ็ด"
   ],
   "schemaVersion": 1,
   "currency": "THB",
@@ -28,8 +29,24 @@
     "phone": null
   },
   "categories": [
-    { "id": "mains", "sortOrder": 1, "name": { "th": "จานหลัก", "en": "Mains", "zh": "主食" } },
-    { "id": "sides", "sortOrder": 2, "name": { "th": "ของทานเล่น", "en": "Sides", "zh": "小食" } }
+    {
+      "id": "mains",
+      "sortOrder": 1,
+      "name": {
+        "th": "จานหลัก",
+        "en": "Mains",
+        "zh": "主食"
+      }
+    },
+    {
+      "id": "sides",
+      "sortOrder": 2,
+      "name": {
+        "th": "ของทานเล่น",
+        "en": "Sides",
+        "zh": "小食"
+      }
+    }
   ],
   "items": [
     {
@@ -40,14 +57,24 @@
       "price": 99,
       "image": null,
       "allergens": [],
-      "name": { "th": "Smash Hamberg หมู", "en": "Pork Smash Hamberg", "zh": "Pork Smash Hamberg" },
-      "subtitle": { "th": "", "en": "", "zh": "猪肉汉堡排" },
-      "description": {
-        "th": "แฮมเบิร์กหมูกดแบนบนกระทะร้อน เสิร์ฟกับข้าวญี่ปุ่น เลือกซอสได้",
-        "en": "Pork patty smashed on a hot griddle, served with Japanese rice and your choice of sauce.",
-        "zh": "猪肉饼铁板压扁煎制，配日本米饭，酱汁自选。"
+      "name": {
+        "th": "Smash Hamberg หมู",
+        "en": "Pork Smash Hamberg",
+        "zh": "Pork Smash Hamberg"
       },
-      "modifierGroups": ["sauce"]
+      "subtitle": {
+        "th": "",
+        "en": "",
+        "zh": "猪肉汉堡排"
+      },
+      "description": {
+        "th": "แฮมเบิร์กหมูกดแบนบนกระทะร้อน",
+        "en": "Pork patty smashed on a hot griddle.",
+        "zh": "猪肉饼铁板压扁煎制。"
+      },
+      "modifierGroups": [
+        "sauce"
+      ]
     },
     {
       "id": "hamberg-beef",
@@ -57,14 +84,24 @@
       "price": 119,
       "image": null,
       "allergens": [],
-      "name": { "th": "Smash Hamberg เนื้อ", "en": "Beef Smash Hamberg", "zh": "Beef Smash Hamberg" },
-      "subtitle": { "th": "", "en": "", "zh": "牛肉汉堡排" },
-      "description": {
-        "th": "แฮมเบิร์กเนื้อกดแบนบนกระทะร้อน เสิร์ฟกับข้าวญี่ปุ่น เลือกซอสได้",
-        "en": "Beef patty smashed on a hot griddle, served with Japanese rice and your choice of sauce.",
-        "zh": "牛肉饼铁板压扁煎制，配日本米饭，酱汁自选。"
+      "name": {
+        "th": "Smash Hamberg เนื้อ",
+        "en": "Beef Smash Hamberg",
+        "zh": "Beef Smash Hamberg"
       },
-      "modifierGroups": ["sauce"]
+      "subtitle": {
+        "th": "",
+        "en": "",
+        "zh": "牛肉汉堡排"
+      },
+      "description": {
+        "th": "แฮมเบิร์กเนื้อกดแบนบนกระทะร้อน",
+        "en": "Beef patty smashed on a hot griddle.",
+        "zh": "牛肉饼铁板压扁煎制。"
+      },
+      "modifierGroups": [
+        "sauce"
+      ]
     },
     {
       "id": "fries-homemade",
@@ -74,8 +111,16 @@
       "price": 79,
       "image": null,
       "allergens": [],
-      "name": { "th": "เฟรนช์ฟราย Homemade", "en": "Homemade French Fries", "zh": "自制薯条" },
-      "subtitle": { "th": "", "en": "", "zh": "" },
+      "name": {
+        "th": "เฟรนช์ฟราย Homemade",
+        "en": "Homemade French Fries",
+        "zh": "自制薯条"
+      },
+      "subtitle": {
+        "th": "",
+        "en": "",
+        "zh": ""
+      },
       "description": {
         "th": "เฟรนช์ฟรายทำเองที่ร้าน",
         "en": "Made in-house.",
@@ -87,7 +132,11 @@
   "modifierGroups": [
     {
       "id": "sauce",
-      "name": { "th": "เลือกซอส", "en": "Choose your sauce", "zh": "选择酱汁" },
+      "name": {
+        "th": "เลือกซอส",
+        "en": "Choose your sauce",
+        "zh": "选择酱汁"
+      },
       "minSelect": 1,
       "maxSelect": 1,
       "options": [
@@ -99,7 +148,11 @@
           "spiceLevel": 0,
           "signature": true,
           "allergens": [],
-          "name": { "th": "ตุ้ยดุ้ย", "en": "Tuidui", "zh": "Tuidui" },
+          "name": {
+            "th": "ตุ้ยดุ้ย",
+            "en": "Tuidui",
+            "zh": "Tuidui"
+          },
           "description": {
             "th": "สูตรเฉพาะของร้าน รสกลมกล่อม เข้ากับข้าวญี่ปุ่น",
             "en": "Our house recipe. Smooth and well-balanced, made for Japanese rice.",
@@ -114,7 +167,11 @@
           "spiceLevel": 1,
           "signature": false,
           "allergens": [],
-          "name": { "th": "ศรีราชา", "en": "Sriracha", "zh": "Sriracha" },
+          "name": {
+            "th": "ศรีราชา",
+            "en": "Sriracha",
+            "zh": "Sriracha"
+          },
           "description": {
             "th": "เปรี้ยวนำ เผ็ดตามปลายลิ้น",
             "en": "Tangy, with a spicy kick at the end.",
@@ -129,11 +186,33 @@
           "spiceLevel": 1,
           "signature": false,
           "allergens": [],
-          "name": { "th": "ข้าวซอย", "en": "Khao Soi", "zh": "Khao Soi" },
+          "name": {
+            "th": "ข้าวซอย",
+            "en": "Khao Soi",
+            "zh": "Khao Soi"
+          },
           "description": {
             "th": "แกงกะทิสไตล์ข้าวซอย เข้มข้น เผ็ดนิดๆ",
             "en": "Rich northern Thai coconut curry, mildly spicy.",
             "zh": "泰北椰浆咖喱风味，浓郁微辣"
+          }
+        },
+        {
+          "id": "no-sauce",
+          "sortOrder": 4,
+          "available": true,
+          "priceDelta": 0,
+          "signature": false,
+          "allergens": [],
+          "name": {
+            "th": "ไม่ใส่ซอส",
+            "en": "No sauce",
+            "zh": "No sauce"
+          },
+          "description": {
+            "th": "แฮมเบิร์กกับข้าวล้วนๆ ไม่ราดซอส",
+            "en": "Just the patty and rice, no sauce.",
+            "zh": "不加酱汁，只有肉饼和米饭"
           }
         }
       ]
