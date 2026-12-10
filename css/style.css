@@ -432,6 +432,19 @@ a {
   color: var(--color-primary);
 }
 
+/* "Sauces sold out today, order without sauce": shown when every sauce is out */
+.item-warn {
+  margin-top: 8px;
+  padding: 6px 10px;
+  border: 1.5px dashed var(--color-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
 .item-link {
   display: inline-flex;
   align-items: center;

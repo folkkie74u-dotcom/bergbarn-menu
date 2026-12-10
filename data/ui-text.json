@@ -117,6 +117,11 @@
       "th": "วันนี้หมดแล้ว",
       "en": "Sold out today",
       "zh": "今日已售罄"
+    },
+    "saucesSoldOut": {
+      "th": "วันนี้ซอสหมด สั่งแบบไม่ใส่ซอสได้",
+      "en": "Sauces sold out today, available without sauce",
+      "zh": "今日酱汁已售罄，可点不加酱汁"
     }
   }
 }

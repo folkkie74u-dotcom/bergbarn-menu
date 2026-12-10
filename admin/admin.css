@@ -129,3 +129,11 @@ button { font: inherit; cursor: pointer; }
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
 }
 .toast.bad { background: var(--color-primary); }
+
+/* Google Sheet status */
+.sheet.ok { border-color: #1E7A3C; }
+.sheet.ok h2 { color: #1E7A3C; }
+.sheet.bad { border-color: var(--color-primary); background: #FFF4F2; }
+.issues { margin: 8px 0 0 18px; list-style: disc; }
+.issues li { margin-top: 4px; font-size: 0.95rem; overflow-wrap: anywhere; }
+.sheet-link { display: inline-block; margin-top: 10px; color: var(--color-primary); font-weight: 600; }

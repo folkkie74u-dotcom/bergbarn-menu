@@ -9,6 +9,11 @@
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
   "preview_urls": false,
+  // Google Sheet "Bergbarn Menu" (shared: anyone with the link can view).
+  // Menu, prices and shop info are read from it. Not a secret.
+  "vars": {
+    "SHEET_ID": "1eYKS3bCKsiLtueGmbxGxVr7TM6X7v7duPoHRgAcl2j4"
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS"

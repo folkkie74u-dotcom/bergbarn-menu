@@ -11,9 +11,12 @@ const SHOP_FIELDS = ['hours', 'mapUrl', 'facebook', 'instagram', 'line', 'phone'
 const CURRENCY_SIGN = '฿';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-const state = { menu: null, ui: null, lang: null, groups: new Map(), liveSoldOut: new Set() };
-const STATUS_URL = '/api/status'; // "sold out today" switches set on /admin
-const STATUS_REFRESH_MS = 30000;
+const state = { menu: null, staticMenu: null, ui: null, lang: null, groups: new Map(), liveSoldOut: new Set(), liveKey: '' };
+// Live data: menu from the Google Sheet + "sold out today" switches from /admin.
+// If it cannot be read (offline, local preview), data/menu.json is used.
+const LIVE_URL = '/api/menu';
+const LIVE_REFRESH_MS = 30000;
+const NO_SAUCE_ID = 'no-sauce';
 
 const $ = (id) => document.getElementById(id);
 
@@ -262,6 +265,13 @@ function renderSoldOutNotice() {
   );
 }
 
+// True when every sauce except "no sauce" is sold out or switched off.
+function allSaucesOut() {
+  const options = state.groups.get(SAUCE_GROUP)?.options ?? [];
+  const sauces = options.filter((option) => option.id !== NO_SAUCE_ID);
+  return sauces.length > 0 && sauces.every(isOut);
+}
+
 function renderItem(item) {
   const name = tr(item.name);
   const subtitle = own(item.subtitle);
@@ -276,6 +286,7 @@ function renderItem(item) {
     subtitle && h('p', { class: 'item-subtitle' }, subtitle),
     description && h('p', { class: 'item-desc' }, phrases(description)),
     groupIds.includes(SAUCE_GROUP) && h('p', { class: 'item-rice' }, icon('bowl'), t('servedWithRice')),
+    !soldOut && groupIds.includes(SAUCE_GROUP) && allSaucesOut() && h('p', { class: 'item-warn' }, phrases(t('saucesSoldOut'))),
     groupIds.map((id) =>
       h('a', { class: 'item-link', href: `#group-${id}` }, icon('down'), tr(state.groups.get(id).name)),
     ),
@@ -466,33 +477,41 @@ function applyTheme() {
   if (barColor) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', barColor);
 }
 
-// ---------- Live "sold out today" status ----------
+// ---------- Live data ----------
 
-// Optional: if the status cannot be read (offline, local preview), the menu still works.
-async function loadStatus() {
+// Optional: if it cannot be read, the menu still works from data/menu.json.
+async function loadLive() {
   try {
-    const response = await fetch(STATUS_URL, { cache: 'no-store' });
+    const response = await fetch(LIVE_URL, { cache: 'no-store' });
     if (!response.ok) return null;
     const data = await response.json();
-    return Array.isArray(data?.soldOut) ? data.soldOut.filter((id) => typeof id === 'string') : null;
+    const menu = data?.menu?.shop && Array.isArray(data.menu.items) ? data.menu : null;
+    const soldOut = Array.isArray(data?.soldOut) ? data.soldOut.filter((id) => typeof id === 'string') : [];
+    return { menu, soldOut };
   } catch {
     return null;
   }
 }
 
-function sameSet(a, b) {
-  return a.size === b.size && [...a].every((x) => b.has(x));
+// Puts a menu (from the Sheet or the file) and the sold-out list in place.
+// Returns false when nothing changed.
+function applyData(menu, soldOut) {
+  const key = JSON.stringify([menu, [...soldOut].sort()]);
+  if (key === state.liveKey) return false;
+  state.liveKey = key;
+  state.menu = menu;
+  state.groups = new Map((menu.modifierGroups ?? []).map((group) => [group.id, group]));
+  state.liveSoldOut = new Set(soldOut);
+  return true;
 }
 
 // Customers who keep the menu open see changes without reloading.
-async function refreshStatus() {
+async function refreshLive() {
   if (!state.menu || document.hidden) return;
-  const list = await loadStatus();
-  if (!list) return;
-  const next = new Set(list);
-  if (sameSet(next, state.liveSoldOut)) return;
+  const live = await loadLive();
+  if (!live) return;
   const anchor = captureScrollAnchor();
-  state.liveSoldOut = next;
+  if (!applyData(live.menu ?? state.staticMenu, live.soldOut)) return;
   render();
   restoreScrollAnchor(anchor);
 }
@@ -510,13 +529,14 @@ async function start() {
   $('load-error').hidden = true;
   $('loading').hidden = false;
   try {
-    const statusPromise = loadStatus();
-    const [menu, ui] = await Promise.all(DATA_FILES.map(loadJson));
-    state.liveSoldOut = new Set((await statusPromise) ?? []);
-    if (!menu?.shop || !Array.isArray(menu.items) || !ui?.text) throw new Error('Unexpected data format');
-    state.menu = menu;
+    const livePromise = loadLive();
+    const [fileMenu, ui] = await Promise.all(DATA_FILES.map(loadJson));
+    const live = await livePromise;
+    if (!fileMenu?.shop || !Array.isArray(fileMenu.items) || !ui?.text) throw new Error('Unexpected data format');
+    state.staticMenu = fileMenu;
     state.ui = ui;
-    state.groups = new Map((menu.modifierGroups ?? []).map((group) => [group.id, group]));
+    state.liveKey = '';
+    applyData(live?.menu ?? fileMenu, live?.soldOut ?? []);
     state.lang = chooseLanguage();
 
     renderLanguageBar();
@@ -532,7 +552,7 @@ async function start() {
 }
 
 $('retry').addEventListener('click', start);
-document.addEventListener('visibilitychange', refreshStatus);
-setInterval(refreshStatus, STATUS_REFRESH_MS);
+document.addEventListener('visibilitychange', refreshLive);
+setInterval(refreshLive, LIVE_REFRESH_MS);
 applyTheme();
 start();

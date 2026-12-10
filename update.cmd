@@ -17,6 +17,8 @@ if errorlevel 1 (
   if errorlevel 1 goto fail
 )
 echo === Uploading ===
+git pull --rebase --autostash -q
+if errorlevel 1 goto fail
 git push -q
 if errorlevel 1 goto fail
 echo.

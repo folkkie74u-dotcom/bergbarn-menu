@@ -5,7 +5,8 @@ const PIN_KEY = 'bergbarn-admin-pin';
 const REFRESH_MS = 20000;
 
 const $ = (id) => document.getElementById(id);
-const state = { pin: null, menu: null, soldOut: new Set(), busy: new Set() };
+const state = { pin: null, menu: null, sheet: null, soldOut: new Set(), busy: new Set() };
+const SHEET_LINK = 'https://docs.google.com/spreadsheets/d/1eYKS3bCKsiLtueGmbxGxVr7TM6X7v7duPoHRgAcl2j4/edit';
 
 // ---------- storage (may be blocked in private mode) ----------
 const store = {
@@ -89,7 +90,7 @@ function applyStatus(status) {
 }
 
 function row(entry) {
-  const off = entry.available === false; // switched off for good in menu.json
+  const off = entry.available === false; // set to หมด in the Google Sheet (or menu.json)
   const soldOut = off || state.soldOut.has(entry.id);
   const busy = state.busy.has(entry.id);
   return el(
@@ -97,7 +98,7 @@ function row(entry) {
     { class: soldOut ? 'row is-out' : 'row' },
     el('div', { class: 'row-name' },
       el('span', null, nameOf(entry)),
-      off && el('small', null, 'ปิดไว้ใน menu.json'),
+      off && el('small', null, 'ตั้งเป็น หมด ไว้ใน Google Sheet'),
     ),
     el(
       'button',
@@ -113,7 +114,36 @@ function row(entry) {
   );
 }
 
+const timeText = (ms) => new Date(ms).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+// Tells the owner whether the Google Sheet was read, and what to fix if not.
+function renderSheet() {
+  const box = $('sheet');
+  box.textContent = '';
+  const sheet = state.sheet;
+  if (!sheet || sheet.disabled) {
+    box.hidden = true;
+    return;
+  }
+  box.hidden = false;
+  box.className = sheet.ok ? 'card sheet ok' : 'card sheet bad';
+  const issues = sheet.ok ? sheet.warnings ?? [] : sheet.errors ?? [];
+  box.append(
+    el('h2', null, sheet.ok ? 'Google Sheet: ใช้งานได้' : 'Google Sheet: มีจุดที่ต้องแก้'),
+    el('p', { class: 'muted' },
+      sheet.ok
+        ? `อ่านล่าสุด ${timeText(sheet.checkedAt)} น. แก้ราคาใน Sheet แล้วรอประมาณ 1–2 นาที`
+        : sheet.lastGoodAt
+          ? `หน้าเมนูยังใช้ข้อมูลชุดที่ถูกต้องล่าสุด (${timeText(sheet.lastGoodAt)} น.) จนกว่าจะแก้`
+          : 'หน้าเมนูใช้ข้อมูลสำรองจากไฟล์ menu.json จนกว่าจะแก้'),
+    issues.length > 0 &&
+      el('ul', { class: 'issues' }, issues.map((i) => el('li', null, i.row ? `แท็บ ${i.tab} แถว ${i.row}: ${i.message}` : i.message))),
+    el('a', { class: 'sheet-link', href: SHEET_LINK, target: '_blank', rel: 'noopener' }, 'เปิด Google Sheet ↗'),
+  );
+}
+
 function render() {
+  renderSheet();
   const { menu } = state;
   const sections = [
     {
@@ -158,9 +188,24 @@ async function resetAll() {
   }
 }
 
+// Menu from the Google Sheet (through /api/menu); data/menu.json if that fails.
+async function loadMenu() {
+  try {
+    const data = await api('/api/menu');
+    state.sheet = data.sheet ?? null;
+    if (data.menu?.items) {
+      state.menu = data.menu;
+      return;
+    }
+  } catch { /* fall back to the file */ }
+  const response = await fetch('/data/menu.json', { cache: 'no-cache' });
+  state.menu = await response.json();
+}
+
 async function refresh() {
   if (!state.pin || document.hidden || state.busy.size > 0) return;
   try {
+    await loadMenu();
     applyStatus(await api('/api/status'));
     render();
   } catch { /* try again next round */ }
@@ -185,8 +230,7 @@ async function login(pin) {
 
 async function start() {
   try {
-    const response = await fetch('/data/menu.json', { cache: 'no-cache' });
-    state.menu = await response.json();
+    await loadMenu();
   } catch {
     $('loading').textContent = 'โหลดเมนูไม่สำเร็จ ลองรีเฟรชหน้า';
     return;

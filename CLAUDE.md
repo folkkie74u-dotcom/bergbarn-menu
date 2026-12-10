@@ -50,3 +50,13 @@ No ordering and no payment. Will be deployed to Cloudflare via GitHub.
 - Wrong PIN: 8 tries per IP per 15 min, then 429
 - The menu page treats an entry as sold out if `available: false` in menu.json OR its id is in `/api/status`; it re-checks every 30 s
 - Admin page: `admin/` (Thai UI, PIN remembered in localStorage on that phone)
+
+## Menu from Google Sheet (source of truth for prices and items)
+- Sheet "Bergbarn Menu" id in `wrangler.jsonc` vars (`SHEET_ID`), shared "anyone with the link can view"
+- Tabs (by gid): เมนู 0, ซอส 101, หมวด 102, ข้อมูลร้าน 103, วิธีใช้ 104. Columns are matched by header text: never rename headers in code without the Sheet
+- `worker/sheet.js` reads each tab as CSV (gviz), validates, and builds the same schema as `data/menu.json`
+- Durable Object re-reads the Sheet at most once a minute; on errors it keeps the last good menu and reports errors (shown on /admin)
+- `GET /api/menu` → `{ menu, soldOut, sheet }`; the page polls it every 30 s and falls back to `data/menu.json`
+- Status column: ขาย (on) / หมด (available:false, long-term) / ไม่แสดง (omitted). /admin is for "sold out today"
+- `tools/save-menu-from-sheet.mjs` snapshots the live Sheet menu into `data/menu.json`
+- Local test: `.dev.vars` may set `SHEET_BASE` (serves `<gid>.csv`) and `SHEET_REFRESH_SECONDS`
